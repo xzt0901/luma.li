@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luma · 花花世界</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=MonteCarlo&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --pink-bg:#FBE7ED;
+    --pink-bg-deep:#F6D3DE;
+    --ribbon:#F0A8C2;
+    --rose-deep:#DD6F95;
+    --cream:#FFFBF8;
+    --ink:#5C4750;
+    --ink-soft:#9B838C;
+    --gold:#EFC988;
+    --script:'MonteCarlo',cursive;
+    --hand:'Caveat',cursive;
+    --cute-cn:'ZCOOL KuaiLe','PingFang SC',sans-serif;
+    --body-cn:'PingFang SC','Microsoft YaHei',sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--pink-bg); color:var(--ink);
+    font-family:var(--body-cn); overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  }
+  img,svg{ display:block; max-width:100%; }
+  ::selection{ background:var(--ribbon); color:#fff; }
+  :focus-visible{ outline:2px dashed var(--rose-deep); outline-offset:3px; }
+
+  /* ---------- chrome ---------- */
+  .progress-bar{
+    position:fixed; top:0; left:0; height:3px; width:100%;
+    background:var(--rose-deep); transform:scaleX(0); transform-origin:left;
+    z-index:999; pointer-events:none; border-radius:0 3px 3px 0;
+  }
+  .brand-mark{
+    position:fixed; top:22px; left:28px; z-index:998;
+    font-family:var(--hand); font-weight:700; font-size:20px; color:var(--rose-deep); opacity:0;
+  }
+
+  .eyebrow{
+    display:inline-block; font-family:var(--cute-cn); font-size:13px; letter-spacing:.06em;
+    color:var(--rose-deep); margin-bottom:18px;
+  }
+  .eyebrow::before, .eyebrow::after{ content:'✿'; margin:0 8px; color:var(--ribbon); font-size:11px; }
+
+  .heart-divider{ width:90px; height:24px; margin:0 auto 28px; color:var(--rose-deep); opacity:.85; }
+
+  /* ---------- scallop seam ---------- */
+  .scallop{ height:26px; background-repeat:repeat-x; background-size:26px 26px; background-position:center top; }
+
+  /* ---------- decorative stickers ---------- */
+  .sticker-star{
+    position:absolute; width:34px; height:34px; color:var(--ribbon); opacity:.7; pointer-events:none;
+  }
+  .ribbon-bow{ position:absolute; top:-6px; width:120px; z-index:3; }
+  .ribbon-left{ left:18px; transform:rotate(-6deg); }
+  .ribbon-right{ right:18px; transform:rotate(6deg) scaleX(-1); }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; min-height:100vh; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:0 24px;
+    background:radial-gradient(circle at 50% 35%, #FFF4F7 0%, var(--pink-bg) 60%, var(--pink-bg-deep) 100%);
+  }
+  .bubble-field{ position:absolute; inset:-40px; z-index:1; pointer-events:none; transition:transform .6s ease-out; }
+  .bubble{
+    position:absolute; border-radius:50%;
+    box-shadow:inset -6px -6px 14px rgba(255,255,255,.7), inset 6px 6px 10px rgba(255,255,255,.25);
+    animation:floatY ease-in-out infinite alternate;
+  }
+  @keyframes floatY{ from{ transform:translateY(0) translateX(0); } to{ transform:translateY(-28px) translateX(12px); } }
+
+  .hero-content{ position:relative; z-index:2; }
+  .hero-label{
+    font-family:var(--hand); font-size:18px; color:var(--rose-deep); margin-bottom:14px; opacity:1; transform:none;
+  }
+  .hero-logo{
+    font-family:var(--script); font-size:clamp(4.6rem,17vw,10rem); line-height:1; margin:0;
+    color:var(--cream); -webkit-text-stroke:2px var(--rose-deep); text-stroke:2px var(--rose-deep);
+    paint-order:stroke fill; filter:drop-shadow(3px 5px 8px rgba(221,111,149,.25));
+    opacity:1; transform:none;
+  }
+  .hero-tagline{
+    font-family:var(--hand); font-weight:600; font-size:1.3rem; margin-top:18px; color:var(--ink);
+    opacity:1; transform:none;
+  }
+  .hero-tagline-cn{
+    font-family:var(--cute-cn); font-size:.95rem; color:var(--ink-soft); margin-top:8px;
+    opacity:1; transform:none;
+  }
+  .scroll-cue{
+    position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+    font-family:var(--hand); font-size:16px; color:var(--rose-deep); z-index:2;
+  }
+  .scroll-cue span{ display:inline-block; animation:bob 1.8s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(8px); } }
+
+  /* ---------- story ---------- */
+  .story{
+    background:var(--pink-bg-deep); padding:120px 8vw 100px;
+    display:grid; grid-template-columns:1fr 1fr; gap:60px; text-align:left;
+  }
+  .story-left{ max-width:480px; }
+  .story-title{
+    font-family:var(--cute-cn); font-size:clamp(1.7rem,3.2vw,2.5rem); line-height:1.5; margin:0 0 18px; color:var(--rose-deep);
+  }
+  .story-body p{ font-size:1.02rem; line-height:1.95; color:var(--ink); margin:0 0 18px; max-width:440px; }
+  .story-right{ position:relative; height:140vh; }
+  .story-illustration{
+    position:sticky; top:18vh; width:78%; max-width:280px; margin:0 auto;
+    background:var(--cream); border:2px dashed var(--ribbon); border-radius:50%;
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center; padding:30px;
+    transform:rotate(-3deg); color:var(--rose-deep);
+  }
+
+  /* ---------- products ---------- */
+  .products{ background:var(--cream); padding:120px 8vw; text-align:center; }
+  .products-head{ max-width:560px; margin:0 auto 60px; }
+  .products-head h2{ font-family:var(--cute-cn); font-size:clamp(1.7rem,3.2vw,2.5rem); margin:0; color:var(--rose-deep); }
+  .product-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:36px; text-align:left; }
+  .product-card{
+    position:relative; background:var(--pink-bg); border:2px dashed var(--ribbon);
+    border-radius:18px; padding:32px 28px 26px; transition:transform .4s ease, box-shadow .4s ease;
+    cursor:pointer;
+  }
+  .product-card:nth-child(odd){ transform:rotate(-1.4deg); }
+  .product-card:nth-child(even){ transform:rotate(1.4deg); }
+  .product-card:hover{ transform:translateY(-6px) rotate(0deg); box-shadow:0 22px 34px -20px rgba(221,111,149,.35); z-index:2; }
+  .washi{ position:absolute; top:-12px; left:50%; transform:translateX(-50%) rotate(-5deg); width:74px; height:22px; opacity:.65; border-radius:2px; }
+  .product-visual{ display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+  .product-visual svg{ width:96px; height:96px; }
+  .product-tag{ font-family:var(--cute-cn); font-size:12px; color:var(--rose-deep); }
+  .product-name{ font-family:var(--cute-cn); font-size:1.2rem; margin:8px 0 6px; color:var(--ink); }
+  .product-desc{ font-size:.92rem; color:var(--ink-soft); margin:0 0 14px; line-height:1.65; }
+  .product-price{ font-family:var(--hand); font-weight:700; font-size:1.05rem; color:var(--rose-deep); }
+
+  /* ---------- notice ---------- */
+  .notice{ background:var(--pink-bg-deep); padding:110px 8vw; }
+  .notice-head{ text-align:center; margin-bottom:48px; }
+  .notice-head h2{ font-family:var(--cute-cn); font-size:clamp(1.5rem,2.8vw,2.1rem); margin:0; color:var(--rose-deep); }
+  .notice-card{
+    background:var(--cream); border-radius:18px; padding:50px 6vw;
+    clip-path:polygon(0 0,100% 0,100% 100%,97% 97%,94% 100%,91% 97%,88% 100%,85% 97%,82% 100%,79% 97%,76% 100%,73% 97%,70% 100%,67% 97%,64% 100%,61% 97%,58% 100%,55% 97%,52% 100%,49% 97%,46% 100%,43% 97%,40% 100%,37% 97%,34% 100%,31% 97%,28% 100%,25% 97%,22% 100%,19% 97%,16% 100%,13% 97%,10% 100%,7% 97%,4% 100%,1% 97%,0 100%);
+  }
+  .notice-grid{ display:grid; grid-template-columns:1fr 1fr; gap:56px; }
+  .notice-group h3{
+    font-family:var(--cute-cn); font-size:14px; color:var(--rose-deep); margin:0 0 18px;
+    padding-bottom:10px; border-bottom:2px dotted var(--ribbon);
+  }
+  .notice-group ul{ list-style:none; margin:0; padding:0; }
+  .notice-group li{ position:relative; padding-left:22px; margin-bottom:14px; font-size:.94rem; line-height:1.75; color:var(--ink); }
+  .notice-group li::before{ content:'♡'; position:absolute; left:0; color:var(--ribbon); font-size:.85em; }
+
+  /* ---------- footer ---------- */
+  .footer{ background:var(--rose-deep); color:var(--cream); padding:120px 8vw 50px; text-align:center; }
+  .footer-doodle{ width:70px; height:70px; margin:0 auto; color:var(--cream); opacity:.9; }
+  .footer-logo{ font-family:var(--script); font-size:clamp(3rem,8vw,5rem); margin:18px 0 0; }
+  .footer-tagline{ font-family:var(--hand); font-size:16px; opacity:.85; margin-top:10px; }
+  .footer-contact{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:8px 22px;
+    font-family:var(--hand); font-size:15px; opacity:.85; margin-top:56px;
+  }
+  .footer-copy{ font-family:var(--hand); font-size:13px; opacity:.6; margin-top:36px; }
+
+  /* ---------- product modal ---------- */
+  .card-hint{ display:block; margin-top:10px; font-family:var(--hand); font-size:13px; color:var(--ink-soft); }
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(92,71,80,.45); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; z-index:1000;
+    opacity:0; pointer-events:none; transition:opacity .3s ease; padding:24px;
+  }
+  .modal-overlay.is-open{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    background:var(--cream); border-radius:24px; border:2px dashed var(--ribbon);
+    padding:44px 36px; max-width:380px; width:100%; text-align:center; position:relative;
+    transform:scale(.92) rotate(-1deg); transition:transform .3s ease;
+  }
+  .modal-overlay.is-open .modal-card{ transform:scale(1) rotate(0deg); }
+  .modal-close{
+    position:absolute; top:12px; right:16px; background:none; border:none;
+    font-size:26px; color:var(--ink-soft); cursor:pointer; line-height:1; font-family:var(--hand);
+  }
+  .modal-visual{ display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+  .modal-visual svg{ width:150px; height:150px; }
+  .modal-note{ font-size:12px; color:var(--ink-soft); opacity:.7; margin:0 0 16px; }
+  .modal-tag{ font-family:var(--cute-cn); font-size:12px; color:var(--rose-deep); }
+  .modal-name{ font-family:var(--cute-cn); font-size:1.4rem; color:var(--ink); margin:8px 0; }
+  .modal-desc{ font-size:.95rem; color:var(--ink-soft); line-height:1.75; margin:0 0 16px; }
+  .modal-price{ font-family:var(--hand); font-weight:700; font-size:1.2rem; color:var(--rose-deep); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:880px){
+    .story{ grid-template-columns:1fr; padding:100px 7vw 70px; }
+    .story-right{ height:auto; margin-top:36px; }
+    .story-illustration{ position:static; top:auto; width:220px; }
+    .notice-grid{ grid-template-columns:1fr; gap:36px; }
+    .ribbon-bow{ width:80px; }
+  }
+  @media (max-width:680px){
+    .product-grid{ grid-template-columns:1fr; }
+    .products{ padding:100px 7vw; }
+    .notice{ padding:90px 7vw; }
+    .footer{ padding:90px 7vw 36px; }
+    .brand-mark{ left:18px; top:18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .scroll-cue span, .bubble{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<div class="brand-mark" id="brandMark">Luma ♡</div>
+
+<main>
+
+  <section class="hero" id="hero">
+    <div class="bubble-field" id="bubbleField"></div>
+
+    <svg class="ribbon-bow ribbon-left" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60,45 C40,10 0,15 10,45 C0,75 40,80 60,45 Z" fill="var(--ribbon)" opacity=".85"/>
+      <path d="M60,45 C80,10 120,15 110,45 C120,75 80,80 60,45 Z" fill="var(--ribbon)" opacity=".85"/>
+      <circle cx="60" cy="45" r="8" fill="var(--rose-deep)"/>
+      <path d="M55,52 L40,85 L55,78 Z" fill="var(--ribbon)" opacity=".85"/>
+      <path d="M65,52 L80,85 L65,78 Z" fill="var(--ribbon)" opacity=".85"/>
+    </svg>
+    <svg class="ribbon-bow ribbon-right" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60,45 C40,10 0,15 10,45 C0,75 40,80 60,45 Z" fill="var(--ribbon)" opacity=".85"/>
+      <path d="M60,45 C80,10 120,15 110,45 C120,75 80,80 60,45 Z" fill="var(--ribbon)" opacity=".85"/>
+      <circle cx="60" cy="45" r="8" fill="var(--rose-deep)"/>
+      <path d="M55,52 L40,85 L55,78 Z" fill="var(--ribbon)" opacity=".85"/>
+      <path d="M65,52 L80,85 L65,78 Z" fill="var(--ribbon)" opacity=".85"/>
+    </svg>
+
+    <div class="hero-content">
+      <div class="hero-label">珠海 · 高定花艺工作室</div>
+      <h1 class="hero-logo">Luma</h1>
+      <p class="hero-tagline">Blossoms Aglow, Bubbles Afloat.</p>
+      <p class="hero-tagline-cn">花开恰好 · 泡泡轻轻呀～</p>
+    </div>
+    <div class="scroll-cue"><span>悄悄往下滑呀 ↓</span></div>
+  </section>
+
+  <div class="scallop" style="background-image:radial-gradient(circle at 13px 0px, var(--pink-bg) 12px, transparent 13px); background-color:var(--pink-bg-deep);"></div>
+
+  <section class="story" id="story">
+    <div class="story-left">
+      <span class="eyebrow reveal">STORY · 品牌故事</span>
+      <h2 class="story-title reveal">不复刻，只成全。</h2>
+      <svg class="heart-divider reveal" viewBox="0 0 120 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5,15 C20,5 30,25 45,15 C50,10 53,10 56,15 C58,18 62,18 64,15 C67,10 70,10 75,15 C90,25 100,5 115,15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="story-body">
+        <p class="reveal">每一次订单，我们都不会照搬参考图。花本身有自己的呼吸和角度，工作室更愿意尊重它此刻本来的样子，而不是替它做决定。</p>
+        <p class="reveal">包装上也是如此——一直坚持极简。让圆润的气泡花器和干净的留白替花说话，少一分修饰，多一分真实的温度。</p>
+        <p class="reveal">我们是珠海一间不大的工作室，不追求量产，只按每天能认真完成的数量接单。慢一点，但每一束都被好好对待过。</p>
+      </div>
+    </div>
+    <div class="story-right">
+      <div class="story-illustration">
+        <!-- 占位手绘风插画，正式上线可替换为实拍花艺照片 -->
+        <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg" width="80%">
+          <path d="M100,210 C85,150 115,130 95,80 C85,55 110,40 100,15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M95,80 C70,68 50,62 45,40 C58,55 78,68 95,72" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M95,72 C120,60 140,66 148,42 C135,56 115,66 95,68" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <g transform="translate(100,15)" stroke="currentColor" stroke-width="2">
+            <circle r="18" stroke-width="2.2"/>
+            <circle r="11" transform="rotate(35)"/>
+            <ellipse rx="20" ry="9" transform="rotate(70)"/>
+            <ellipse rx="20" ry="9" transform="rotate(135)"/>
+          </g>
+          <path d="M88,160 C95,168 105,168 112,160" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="scallop" style="background-image:radial-gradient(circle at 13px 0px, var(--pink-bg-deep) 12px, transparent 13px); background-color:var(--cream);"></div>
+
+  <section class="products" id="products">
+    <div class="products-head">
+      <span class="eyebrow reveal">PRODUCTS · 花日常</span>
+      <h2 class="reveal">把光，养在花器里。</h2>
+    </div>
+    <div class="product-grid">
+
+      <!-- 占位插画卡片 ×4，正式上线把 .product-visual 内的 svg 换成 <img style="object-fit:cover"> 实拍图即可 -->
+      <article class="product-card reveal">
+        <div class="washi" style="background:var(--ribbon);"></div>
+        <div class="product-visual" style="color:var(--rose-deep);">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="80" r="28" stroke="currentColor" stroke-width="2"/>
+            <rect x="52" y="44" width="16" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M60,44 C50,24 40,18 28,22" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="26" cy="20" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M60,44 C68,22 78,16 92,20" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="94" cy="18" r="5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M50,38 C55,44 65,44 70,38" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="product-tag">DAILY · 日常款</div>
+        <h3 class="product-name">气泡瓶日常</h3>
+        <p class="product-desc">圆润气泡花瓶配当季小束，案头一束，刚好够看。</p>
+        <div class="product-price">¥328 起 ♡</div>
+      </article>
+
+      <article class="product-card reveal">
+        <div class="washi" style="background:var(--gold);"></div>
+        <div class="product-visual" style="color:var(--ribbon);">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="80" r="28" stroke="currentColor" stroke-width="2"/>
+            <rect x="52" y="44" width="16" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M60,44 C50,24 40,18 28,22" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="26" cy="20" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M60,44 C68,22 78,16 92,20" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="94" cy="18" r="5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M50,38 C55,44 65,44 70,38" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="product-tag">GIFT · 礼盒款</div>
+        <h3 class="product-name">礼盒手提</h3>
+        <p class="product-desc">极简礼盒包装，提手设计方便送出门，心意自现。</p>
+        <div class="product-price">¥468 起 ♡</div>
+      </article>
+
+      <article class="product-card reveal">
+        <div class="washi" style="background:var(--rose-deep);"></div>
+        <div class="product-visual" style="color:var(--gold);">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="80" r="28" stroke="currentColor" stroke-width="2"/>
+            <rect x="52" y="44" width="16" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M60,44 C50,24 40,18 28,22" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="26" cy="20" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M60,44 C68,22 78,16 92,20" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="94" cy="18" r="5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M50,38 C55,44 65,44 70,38" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="product-tag">DRIED · 干花款</div>
+        <h3 class="product-name">干花长存</h3>
+        <p class="product-desc">精选干花与保鲜花搭配，留住此刻，无需换水。</p>
+        <div class="product-price">¥398 起 ♡</div>
+      </article>
+
+      <article class="product-card reveal">
+        <div class="washi" style="background:var(--ink-soft);"></div>
+        <div class="product-visual" style="color:var(--ink);">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="80" r="28" stroke="currentColor" stroke-width="2"/>
+            <rect x="52" y="44" width="16" height="20" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M60,44 C50,24 40,18 28,22" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="26" cy="20" r="6" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M60,44 C68,22 78,16 92,20" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="94" cy="18" r="5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M50,38 C55,44 65,44 70,38" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="product-tag">SEASONAL · 限定款</div>
+        <h3 class="product-name">节日限定</h3>
+        <p class="product-desc">跟随时节更换花材与花器配色，限量预定制。</p>
+        <div class="product-price">¥588 起 ♡</div>
+      </article>
+
+    </div>
+  </section>
+
+  <div class="scallop" style="background-image:radial-gradient(circle at 13px 0px, var(--cream) 12px, transparent 13px); background-color:var(--pink-bg-deep);"></div>
+
+  <section class="notice" id="notice">
+    <div class="notice-head">
+      <span class="eyebrow reveal">NOTICE · 订购须知</span>
+      <h2 class="reveal">订购须知</h2>
+    </div>
+    <div class="notice-card reveal">
+      <div class="notice-grid">
+        <div class="notice-group">
+          <h3>订购须知</h3>
+          <ul>
+            <li>为了呈现花礼最佳状态，请提前 3-5 天预定。</li>
+            <li>可以直接发送心仪的图片，帮助我们更快了解您的喜好。</li>
+            <li>坚持极简风包装。</li>
+            <li>不接受百分之百的图片复刻，每朵花都有属于自己的姿态。</li>
+            <li>当天订单根据店内花材和预算进行搭配。</li>
+            <li>鲜花属于易损耗品，花礼预订需付全款，且不接受任何形式的退款，望理解。</li>
+          </ul>
+        </div>
+        <div class="notice-group">
+          <h3>关于配送</h3>
+          <ul>
+            <li>珠海市内可自提可配送，3 公里内免配送费，超出 3 公里按实际产生费用计算。</li>
+            <li>广东全省可送，费用自理。</li>
+            <li>所售花礼在签收时如有破损等情况，请立即联系客服。送达 1 小时后不做售后处理。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="scallop" style="background-image:radial-gradient(circle at 13px 0px, var(--pink-bg-deep) 12px, transparent 13px); background-color:var(--rose-deep);"></div>
+
+  <footer class="footer">
+    <svg class="footer-doodle" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20,55 C20,30 45,30 50,50 C55,30 80,30 80,55 C80,75 50,85 50,85 C50,85 20,75 20,55 Z" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <h2 class="footer-logo">Luma</h2>
+    <p class="footer-tagline">Blossoms Aglow, Bubbles Afloat. ♡</p>
+    <div class="footer-contact">
+      <span>微信咨询：占位</span><span>·</span>
+      <span>小红书 @Luma花艺</span><span>·</span>
+      <span>营业时间 11:00–20:00</span><span>·</span>
+      <span>珠海</span>
+    </div>
+    <p class="footer-copy">© 2026 Luma Floral Studio · Demo content for preview only</p>
+  </footer>
+
+</main>
+
+<div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+    <div class="modal-visual" id="modalVisual"></div>
+    <p class="modal-note">示例插画 · 实拍图后续替换</p>
+    <div class="modal-tag" id="modalTag"></div>
+    <h3 class="modal-name" id="modalName"></h3>
+    <p class="modal-desc" id="modalDesc"></p>
+    <div class="modal-price" id="modalPrice"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+(function(){
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- progress bar ---------------- */
+  var progressBar = document.getElementById('progressBar');
+  function updateProgress(){
+    var h = document.documentElement;
+    var scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    progressBar.style.transform = 'scaleX(' + Math.min(Math.max(scrolled,0),1) + ')';
+  }
+  window.addEventListener('scroll', updateProgress, { passive:true });
+  updateProgress();
+
+  /* ---------------- brand mark fade ---------------- */
+  var brandMark = document.getElementById('brandMark');
+  var hero = document.getElementById('hero');
+  if ('IntersectionObserver' in window){
+    var heroObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        brandMark.style.transition = 'opacity .6s ease';
+        brandMark.style.opacity = e.isIntersecting ? '0' : '1';
+      });
+    }, { threshold:0.15 });
+    heroObs.observe(hero);
+  }
+
+  /* ---------------- floating bubbles (CSS-driven, no WebGL needed) ---------------- */
+  try {
+    var field = document.getElementById('bubbleField');
+    if (field){
+      var palette = ['#F0A8C2','#FFFBF8','#F6D3DE','#EFC988'];
+      var n = window.innerWidth < 768 ? 6 : 12;
+      for (var i = 0; i < n; i++){
+        var b = document.createElement('div');
+        b.className = 'bubble';
+        var size = 18 + Math.random()*64;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = Math.random()*100 + '%';
+        b.style.top = Math.random()*100 + '%';
+        b.style.background = palette[i % palette.length];
+        b.style.opacity = (0.35 + Math.random()*0.3).toFixed(2);
+        b.style.animationDuration = (7 + Math.random()*7) + 's';
+        b.style.animationDelay = (Math.random()*5) + 's';
+        field.appendChild(b);
+      }
+      if (!prefersReduced){
+        window.addEventListener('mousemove', function(e){
+          var x = (e.clientX/window.innerWidth - 0.5) * 18;
+          var y = (e.clientY/window.innerHeight - 0.5) * 18;
+          field.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        }, { passive:true });
+      }
+    }
+  } catch (err){ console.warn('Bubble field skipped:', err); }
+
+  /* ---------------- GSAP reveals (progressive enhancement) ---------------- */
+  var hasGSAP = (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined');
+  if (hasGSAP && !prefersReduced){
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.utils.toArray('.reveal').forEach(function(el){
+      gsap.set(el, { opacity:0, y:30 });
+      gsap.to(el, {
+        opacity:1, y:0, duration:0.9, ease:'power3.out',
+        scrollTrigger:{ trigger:el, start:'top 85%', toggleActions:'play none none none' }
+      });
+    });
+
+    gsap.utils.toArray('.product-grid .product-card').forEach(function(card, i){
+      var rot = i % 2 === 0 ? -1.4 : 1.4;
+      gsap.set(card, { opacity:0, y:30 });
+      gsap.to(card, {
+        opacity:1, y:0, rotate:rot, duration:0.8, delay:i*0.08, ease:'power3.out',
+        scrollTrigger:{ trigger:'.product-grid', start:'top 80%', toggleActions:'play none none none' }
+      });
+    });
+
+    var heroTargets = ['.hero-label','.hero-logo','.hero-tagline','.hero-tagline-cn','.scroll-cue'];
+    heroTargets.forEach(function(sel){ gsap.set(sel, { opacity:0, y:20 }); });
+    gsap.to(heroTargets, { opacity:1, y:0, duration:1, ease:'power3.out', stagger:0.12, delay:0.2 });
+
+    ScrollTrigger.matchMedia({
+      "(min-width: 881px)": function(){
+        gsap.to('.story-illustration', {
+          rotate:6, scale:1.08, ease:'none',
+          scrollTrigger:{ trigger:'.story-right', start:'top top', end:'bottom bottom', scrub:true }
+        });
+      }
+    });
+  }
+
+  /* ---------------- product card click-to-view modal ---------------- */
+  try {
+    var overlay = document.getElementById('modalOverlay');
+    var modalVisual = document.getElementById('modalVisual');
+    var modalTag = document.getElementById('modalTag');
+    var modalName = document.getElementById('modalName');
+    var modalDesc = document.getElementById('modalDesc');
+    var modalPrice = document.getElementById('modalPrice');
+    var modalClose = document.getElementById('modalClose');
+
+    function openModal(card){
+      var visualEl = card.querySelector('.product-visual');
+      modalVisual.innerHTML = visualEl.innerHTML;
+      modalVisual.style.color = getComputedStyle(visualEl).color;
+      modalTag.textContent = card.querySelector('.product-tag').textContent;
+      modalName.textContent = card.querySelector('.product-name').textContent;
+      modalDesc.textContent = card.querySelector('.product-desc').textContent;
+      modalPrice.textContent = card.querySelector('.product-price').textContent;
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden','false');
+      modalClose.focus();
+    }
+    function closeModal(){
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden','true');
+    }
+    document.querySelectorAll('.product-card').forEach(function(card){
+      card.setAttribute('tabindex','0');
+      card.setAttribute('role','button');
+      card.setAttribute('aria-label', '查看' + card.querySelector('.product-name').textContent + '详情');
+      card.addEventListener('click', function(){ openModal(card); });
+      card.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openModal(card); }
+      });
+      var hint = document.createElement('span');
+      hint.className = 'card-hint';
+      hint.textContent = '点击查看大图 →';
+      card.querySelector('.product-price').insertAdjacentElement('afterend', hint);
+    });
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
+    modalClose.addEventListener('click', closeModal);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+  } catch (err){ console.warn('Product modal skipped:', err); }
+})();
+</script>
+
+</body>
+</html>
